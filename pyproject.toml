@@ -1,0 +1,21 @@
+[build-system]
+requires = [
+    "setuptools",
+    "setuptools-scm",
+]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "TinyPyUtils"
+description = "Pack of small and handy Python utils"
+requires-python = ">=3.12,<4.0"
+dynamic = ["version"]
+
+[project.scripts]
+bit-to-hex = "tinypyutils.bit_to_hex:main"
+
+[tool.setuptools]
+packages = ["tinypyutils"]
+
+[tool.setuptools_scm]
+# empty section is required by setuptools scm
