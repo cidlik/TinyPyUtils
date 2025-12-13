@@ -116,7 +116,7 @@ class App:
         self._stdscr.move(self._result_y, 0)
         self._stdscr.clrtoeol()
 
-        s = f"Hex: 0x{value:0{self._num_bits // 4}X}"
+        s = f"Hex: 0x{value:0{self._num_bits // 4}X} = {value}d"
         if self._mode == Modes.COPY:
             s = f"{s} (copy mode)"
         elif self._mode == Modes.PASTE:
