@@ -8,8 +8,7 @@
     python3 bin2hex.py            # 32 бита по умолчанию
     python3 bin2hex.py --bits 48  # 48 битов
 
-Пользователь может менять каждую ячейку мышью, нажимать
-«Convert», «Clear» и «Exit».
+Пользователь может менять каждую ячейку мышью, нажимать «Clear» и «Exit».
 """
 
 import argparse
@@ -25,8 +24,7 @@ class BitToHex:
 
         self.cell_x = 5
         self.label_x = 2
-        self.convert_x = 5
-        self.exit_x = 20
+        self.exit_x = 5
         self.clear_x = self.exit_x + len(" Exit ") + 2
 
         self._stdscr = None
@@ -52,18 +50,13 @@ class BitToHex:
 
     def _draw_buttons(self, highlight=None):
         """
-        Отрисовывает кнопки Convert / Clear / Exit.
-        highlight – 0: Convert, 1: Exit, None – без подсветки.
+        Отрисовывает кнопки Clear / Exit.
+        highlight – 1: Exit, None – без подсветки.
         """
-        convert_lbl = " Convert "
         clear_lbl   = " Clear "
         exit_lbl    = " Exit "
         normal_attr = curses.A_REVERSE
         highlight_attr = curses.A_BOLD | curses.A_STANDOUT
-
-        # Convert
-        attr = highlight_attr if highlight == 0 else normal_attr
-        self._stdscr.addstr(self.button_y, self.convert_x, convert_lbl, attr)
 
         # Clear (не подсвечиваем)
         self._stdscr.addstr(self.button_y, self.clear_x, clear_lbl, normal_attr)
@@ -98,12 +91,10 @@ class BitToHex:
     def _get_button_at_pos(self, y, x):
         """
         Определяем, нажата ли кнопка.
-        Возвращаем 0 – Convert, 1 – Exit, 2 – Clear, None – ничего.
+        Возвращаем 1 – Exit, 2 – Clear, None – ничего.
         """
         if y != self.button_y:
             return None
-        if self.convert_x <= x < self.convert_x + len(" Convert "):
-            return 0
         if self.clear_x <= x < self.clear_x + len(" Clear "):
             return 2
         if self.exit_x <= x < self.exit_x + len(" Exit "):
@@ -130,6 +121,12 @@ class BitToHex:
                 except curses.error:
                     continue
 
+                # Update result always automatically
+                value = 0
+                for i in range(self.num_bits):
+                    value |= bits[i] << (self.num_bits - 1 - i)
+                self.draw_result(value)
+
                 # 1) Переключаем бит только при нажатии кнопки мыши
                 if bstate & (curses.BUTTON1_CLICKED | curses.BUTTON1_PRESSED):
                     bit_idx = self._get_bit_at_pos(my, mx)
@@ -143,14 +140,8 @@ class BitToHex:
                         self._stdscr.refresh()
                         continue
 
-                    # 2) Клик по кнопке
                     btn = self._get_button_at_pos(my, mx)
-                    if btn == 0:          # Convert
-                        value = 0
-                        for i in range(self.num_bits):
-                            value |= bits[i] << (self.num_bits - 1 - i)
-                        self.draw_result(value)
-                    elif btn == 1:        # Exit
+                    if btn == 1:        # Exit
                         break
                     elif btn == 2:        # Clear
                         bits = [0] * self.num_bits
